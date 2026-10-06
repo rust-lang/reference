@@ -1727,6 +1727,7 @@ On ARM, the following additional directives are guaranteed to be supported:
 - `.thumb`
 - `.thumb_func`
 
+r[asm.diverging]
 ## Divergence
 
 r[asm.diverging.noreturn]
