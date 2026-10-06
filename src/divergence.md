@@ -19,6 +19,7 @@ See the following rules for specific divergence behavior:
 
 - [asm.diverging.naked_asm] --- `naked_asm!`.
 - [asm.diverging.noreturn] --- `noreturn` in `asm!`.
+- [asm.diverging.operands] --- Operands of `asm!`.
 - [expr.arith-logic.diverging] --- Arithmetic and logical expressions.
 - [expr.array.diverging] --- Array expressions.
 - [expr.array.index.diverging] --- Index expressions.

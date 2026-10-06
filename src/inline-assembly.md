@@ -1768,6 +1768,18 @@ fn noreturn_label_final_operand_does_not_diverge() -> ! {
 }
 ```
 
+r[asm.diverging.operands]
+The `asm!` macro [diverges] if the expression of any of its `in`, `out`, `lateout`, `inout`, or `inlateout` operands diverges. A diverging `label` block does not by itself make it diverge (see [asm.diverging.noreturn]).
+
+```rust
+# #[cfg(target_arch = "x86_64")] {
+fn asm_operand_diverges() -> ! {
+    // OK: The expression diverges.
+    unsafe { core::arch::asm!("/* {0} */", in(reg) { loop {}; 0usize }); }
+}
+# }
+```
+
 r[asm.diverging.naked_asm]
 The `naked_asm!` macro always [diverges].
 
