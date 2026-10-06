@@ -1195,7 +1195,7 @@ r[asm.options.supported-options-preserves_flags]
 - `preserves_flags`: The assembly code does not modify the flags register (defined in the rules below). This allows the compiler to avoid recomputing the condition flags after execution of the assembly code.
 
 r[asm.options.supported-options-noreturn]
-- `noreturn`: The assembly code does not fall through; behavior is undefined if it does. It may still jump to `label` blocks. If any `label` blocks return unit, the `asm!` block will return unit. Otherwise it will return `!` (never). As with a call to a function that does not return, local variables in scope are not dropped before execution of the assembly code.
+- `noreturn`: The assembly code does not fall through; behavior is undefined if it does. It may still jump to `label` blocks. If every `label` block diverges and has no final operand, the `asm!` block will return `!` (never). Otherwise it will return `()` (unit). As with a call to a function that does not return, local variables in scope are not dropped before execution of the assembly code.
 
 <!-- no_run: This test aborts at runtime -->
 ```rust,no_run
@@ -1731,7 +1731,7 @@ r[asm.diverging]
 ## Divergence
 
 r[asm.diverging.noreturn]
-The `asm!` macro [diverges] if it uses the [`noreturn`] option and no `label` block returns unit.
+The `asm!` macro [diverges] if it uses the [`noreturn`] option and every `label` block diverges and has no final operand.
 
 ```rust
 # #[cfg(target_arch = "x86_64")] {
@@ -1760,6 +1760,14 @@ fn noreturn_label_never_diverges() -> ! {
     }
 }
 # }
+```
+
+```rust,compile_fail,E0308
+fn noreturn_label_final_operand_does_not_diverge() -> ! {
+    // The label block has a final operand, so the expression does not diverge.
+    unsafe { core::arch::asm!("jmp {}", label { loop {} }, options(noreturn)); }
+    // ERROR: Mismatched types.
+}
 ```
 
 r[asm.diverging.naked_asm]
