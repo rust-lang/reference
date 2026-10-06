@@ -98,23 +98,6 @@ fn diverging_arms() -> ! {
 }
 ```
 
-r[expr.if.chains.diverging]
-The condition expression diverges if the leftmost condition in the `&&` chain diverges.
-
-```rust
-fn if_cond_chain_lhs_diverge(x: !) -> ! {
-    // OK, expression diverges.
-    if x && false {};
-}
-```
-
-```rust,compile_fail,E0308
-fn if_cond_chain_rhs_diverge(x: !) -> ! {
-    if false && x {};
-    // ERROR: Expected type !, found ()
-}
-```
-
 r[expr.if.let]
 ## `if let` patterns
 
@@ -235,6 +218,23 @@ If any condition operand is a `let` pattern, then none of the condition operands
 >     && (condition1 || condition2)
 > {}
 > ```
+
+r[expr.if.chains.diverging]
+The condition expression [diverges] if and only if its leftmost condition operand diverges.
+
+```rust
+fn if_cond_chain_lhs_diverge(x: !) -> ! {
+    // OK, expression diverges.
+    if x && false {};
+}
+```
+
+```rust,compile_fail,E0308
+fn if_cond_chain_rhs_diverge(x: !) -> ! {
+    if false && x {};
+    // ERROR: Expected type !, found ()
+}
+```
 
 r[expr.if.edition2024]
 > [!EDITION-2024]
