@@ -545,10 +545,10 @@ unsafe { core::arch::asm!("", in("ax") 5, in("al") 4i8); }
 
 r[asm.register-operands.allowed-types]
 Only the following types are allowed as operands for inline assembly:
-- Integers (signed and unsigned)
-- Floating-point numbers
-- Pointers (thin only)
-- Function pointers
+- Integers (signed and unsigned).
+- Floating-point numbers.
+- Pointers (thin only).
+- Function pointers.
 - SIMD vectors (structs defined with `#[repr(simd)]` and which implement `Copy`). This includes architecture-specific vector types defined in `std::arch` such as `__m128` (x86) or `int8x16_t` (ARM).
 
 ```rust
