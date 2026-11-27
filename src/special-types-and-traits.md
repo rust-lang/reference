@@ -60,6 +60,10 @@ A value of type [`MaybeUninit<T>`] is always [valid], regardless of any validity
 r[lang-types.maybe-uninit.layout]
 [`MaybeUninit<T>`] is guaranteed to have the same [size], [alignment], and [ABI] as `T`.
 
+r[lang-types.maybe-uninit.asm]
+> [!NOTE]
+> In [inline assembly], the compiler accepts an input or output operand of type [`MaybeUninit<T>`] wherever it accepts one of type `T`, and it treats the two as the same type when checking the expressions of an `inout` operand. See [asm.register-operands.allowed-types] and [asm.register-operands.maybe-uninit].
+
 r[lang-types.phantom-data]
 ## `PhantomData<T>`
 
@@ -224,6 +228,7 @@ These implicit `Sized` bounds may be relaxed by using the special `?Sized` bound
 [Function items]: types/function-item.md
 [implementation items]: items/implementations.md
 [indexing expressions]: expressions/array-expr.md#array-and-slice-indexing-expressions
+[inline assembly]: asm
 [interior mutability]: interior-mutability.md
 [main function]: crates-and-source-files.md#main-functions
 [Methods]: items/associated-items.md#associated-functions-and-methods
