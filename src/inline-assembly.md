@@ -550,9 +550,11 @@ Only the following types are allowed as operands for inline assembly:
 - Pointers (thin only).
 - Function pointers.
 - SIMD vectors (structs defined with `#[repr(simd)]` and which implement `Copy`). This includes architecture-specific vector types defined in `std::arch` such as `__m128` (x86) or `int8x16_t` (ARM).
+- [`MaybeUninit<T>`] where `T` is one of the types above (see [asm.register-operands.maybe-uninit]).
 
 ```rust
 # #[cfg(target_arch = "x86_64")] {
+# use core::mem::MaybeUninit;
 extern "C" fn foo() {}
 
 // Integers are allowed...
@@ -573,6 +575,10 @@ unsafe { core::arch::asm!("/* {} */", in(reg) func); }
 
 let z = unsafe { core::arch::x86_64::_mm_set_epi64x(1, 0) };
 unsafe { core::arch::asm!("/* {} */", in(xmm_reg) z); }
+
+// `MaybeUninit` values of any of these types are allowed as well.
+let m = MaybeUninit::new(y);
+unsafe { core::arch::asm!("/* {} */", in(reg) m); }
 # }
 ```
 
@@ -585,6 +591,27 @@ unsafe { core::arch::asm!("/* {} */", in(reg) x); }
 // ERROR: cannot use value of type `Foo` for inline assembly
 # }
 # #[cfg(not(target_arch = "x86_64"))] core::compile_error!("Test not supported on this arch");
+```
+
+```rust,compile_fail
+# #[cfg(any(
+#     target_arch = "aarch64",
+#     target_arch = "riscv64",
+#     target_arch = "x86_64",
+# ))] {
+# use core::arch::asm;
+# use core::mem::MaybeUninit;
+let x = MaybeUninit::new([0u8; 8]);
+// `MaybeUninit` doesn't make other types allowed.
+unsafe { asm!("/* {} */", in(reg) x); }
+// ERROR: Cannot use a value of type `[u8; 8]` for inline assembly.
+# }
+# #[cfg(not(any(
+#     target_arch = "aarch64",
+#     target_arch = "riscv64",
+#     target_arch = "x86_64",
+# )))]
+# core::compile_error!("Test not supported on this arch");
 ```
 
 r[asm.register-operands.supported-register-classes]
@@ -742,7 +769,7 @@ assert_eq!(x & 0xFFFFFFFF, 4); // However, this one will succeed
 ```
 
 r[asm.register-operands.separate-input-output]
-When separate input and output expressions are specified for an `inout` operand, both expressions must have the same type. The only exception is if both operands are pointers or integers, in which case they are only required to have the same size. This restriction exists because the register allocators in LLVM and GCC sometimes cannot handle tied operands with different types.
+When separate input and output expressions are specified for an `inout` operand, both expressions must have the same type (but see [asm.register-operands.maybe-uninit]). The only exception is if both operands are pointers or integers, in which case they are only required to have the same size. This restriction exists because the register allocators in LLVM and GCC sometimes cannot handle tied operands with different types.
 
 ```rust
 # #[cfg(target_arch = "x86_64")] {
@@ -765,6 +792,48 @@ unsafe { core::arch::asm!("/* {} */", inout(reg) x=>y); }
 # }
 # #[cfg(not(target_arch = "x86_64"))] core::compile_error!("Test not supported on this arch");
 ```
+
+r[asm.register-operands.maybe-uninit]
+An operand of type [`MaybeUninit<T>`] is treated as having type `T` both for the constraints on value types (see [asm.register-operands.value-type-constraints]) and for the rule on the types of separate input and output expressions (see [asm.register-operands.separate-input-output]).
+
+> [!NOTE]
+> A value of type `MaybeUninit<T>` is always valid (see [lang-types.maybe-uninit.validity]). The value of an input of this type may therefore be uninitialized. Similarly, the value that assembly code leaves in an output of this type need not be a valid `T`.
+
+```rust
+# #[cfg(target_arch = "x86_64")] {
+# use core::arch::asm;
+# use core::mem::{MaybeUninit, transmute};
+// `reg_byte` is valid for `MaybeUninit<i8>`, as it is for `i8`.
+let x: MaybeUninit<i8> = MaybeUninit::new(5);
+unsafe { asm!("/* {} */", in(reg_byte) x); }
+
+// `i64` and `MaybeUninit<i64>` can be mixed.
+let x: i64 = 4;
+let y: MaybeUninit<i64>;
+unsafe { asm!("inc {}", inout(reg) x => y); }
+assert_eq!(unsafe { y.assume_init() }, 5);
+
+// Assembly code can leave zero in a `MaybeUninit<fn()>`.
+let f: MaybeUninit<fn()>;
+unsafe { asm!("mov {}, 0", out(reg) f); }
+let f: Option<fn()> = unsafe { transmute(f) };
+assert!(f.is_none());
+# }
+```
+
+```rust,compile_fail
+# #[cfg(target_arch = "x86_64")] {
+# use core::arch::asm;
+# use core::mem::MaybeUninit;
+let x: MaybeUninit<i8> = MaybeUninit::new(5);
+// `reg` is not valid for `MaybeUninit<i8>`, as it is not for `i8`.
+unsafe { asm!("/* {} */", in(reg) x); }
+// ERROR: Type `MaybeUninit<i8>` cannot be used with this register class.
+# }
+# #[cfg(not(target_arch = "x86_64"))] core::compile_error!("Test not supported on this arch");
+```
+
+[`MaybeUninit<T>`]: lang-types.maybe-uninit
 
 r[asm.register-names]
 ## Register names
