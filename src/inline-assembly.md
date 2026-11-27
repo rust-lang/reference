@@ -547,10 +547,13 @@ r[asm.register-operands.allowed-types]
 Only the following types are allowed as operands for inline assembly:
 - Integers (signed and unsigned).
 - Floating-point numbers.
-- Pointers (thin only).
+- Raw pointers (thin only).
 - Function pointers.
 - SIMD vectors (structs defined with `#[repr(simd)]` and which implement `Copy`). This includes architecture-specific vector types defined in `std::arch` such as `__m128` (x86) or `int8x16_t` (ARM).
 - [`MaybeUninit<T>`] where `T` is one of the types above (see [asm.register-operands.maybe-uninit]).
+
+> [!NOTE]
+> Reference types and function item types are not directly allowed. In some operands, however, an expression of reference type is coerced to a raw pointer and an expression of function item type is coerced to a function pointer. See [asm.register-operands.input-coercions].
 
 ```rust
 # #[cfg(target_arch = "x86_64")] {
@@ -605,6 +608,86 @@ let x = MaybeUninit::new([0u8; 8]);
 // `MaybeUninit` doesn't make other types allowed.
 unsafe { asm!("/* {} */", in(reg) x); }
 // ERROR: Cannot use a value of type `[u8; 8]` for inline assembly.
+# }
+# #[cfg(not(any(
+#     target_arch = "aarch64",
+#     target_arch = "riscv64",
+#     target_arch = "x86_64",
+# )))]
+# core::compile_error!("Test not supported on this arch");
+```
+
+r[asm.register-operands.input-coercions]
+These expressions are coercible:
+
+- The expression of an `in` operand.
+- The input expression of an `inout` or `inlateout` operand written with `=>`.
+
+For such expressions, these coercions are applied:
+
+- An expression of reference type is coerced to a raw pointer.
+- An expression of function item type is coerced to a function pointer.
+
+> [!NOTE]
+> These coercions apply only to the type of the input expression itself. So while `&T` is coerced to `*const T`, `MaybeUninit<&T>` is not coerced to `MaybeUninit<*const T>`.
+
+```rust
+# #[cfg(any(
+#     target_arch = "aarch64",
+#     target_arch = "riscv64",
+#     target_arch = "x86_64",
+# ))] {
+# use core::arch::asm;
+fn f() {}
+let x: i64 = 5;
+
+// A reference given as an input is coerced to a raw pointer.
+unsafe { asm!("/* {} */", in(reg) &x); }
+
+// A function item given as an input is coerced to a function pointer.
+unsafe { asm!("/* {} */", in(reg) f); }
+
+// The input expression of an `inout` operand written with `=>` is
+// coerced as well.
+unsafe { asm!("/* {} */", inout(reg) &x => _); }
+# }
+```
+
+```rust,compile_fail
+# #[cfg(any(
+#     target_arch = "aarch64",
+#     target_arch = "riscv64",
+#     target_arch = "x86_64",
+# ))] {
+# use core::arch::asm;
+let x: i64 = 5;
+let mut r = &x;
+// The expression of an `inout` operand written without `=>` is not
+// coerced.
+unsafe { asm!("/* {} */", inout(reg) r); }
+// ERROR: Cannot use a value of type `&i64` for inline assembly.
+# }
+# #[cfg(not(any(
+#     target_arch = "aarch64",
+#     target_arch = "riscv64",
+#     target_arch = "x86_64",
+# )))]
+# core::compile_error!("Test not supported on this arch");
+```
+
+```rust,compile_fail
+# #[cfg(any(
+#     target_arch = "aarch64",
+#     target_arch = "riscv64",
+#     target_arch = "x86_64",
+# ))] {
+# use core::arch::asm;
+# use core::mem::MaybeUninit;
+let x: i64 = 5;
+let m = MaybeUninit::new(&x);
+// The reference inside the `MaybeUninit` is not coerced.
+unsafe { asm!("/* {} */", in(reg) m); }
+// ERROR: Cannot use a value of type `&i64` for inline assembly.
 # }
 # #[cfg(not(any(
 #     target_arch = "aarch64",
