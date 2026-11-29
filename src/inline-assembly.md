@@ -797,7 +797,7 @@ r[asm.register-operands.maybe-uninit]
 An operand of type [`MaybeUninit<T>`] is treated as having type `T` both for the constraints on value types (see [asm.register-operands.value-type-constraints]) and for the rule on the types of separate input and output expressions (see [asm.register-operands.separate-input-output]).
 
 > [!NOTE]
-> A value of type `MaybeUninit<T>` is always valid (see [lang-types.maybe-uninit.validity]). The value of an input of this type may therefore be uninitialized. Similarly, the value that assembly code leaves in an output of this type need not be a valid `T`.
+> A value of type `MaybeUninit<T>` is always valid (see [lang-types.maybe-uninit.validity]). The value of an input of this type may therefore be uninitialized (see [asm.register-operands.uninit-input]). Similarly, the value that assembly code leaves in an output of this type need not be a valid `T`.
 
 ```rust
 # #[cfg(target_arch = "x86_64")] {
@@ -831,6 +831,72 @@ unsafe { asm!("/* {} */", in(reg) x); }
 // ERROR: Type `MaybeUninit<i8>` cannot be used with this register class.
 # }
 # #[cfg(not(target_arch = "x86_64"))] core::compile_error!("Test not supported on this arch");
+```
+
+r[asm.register-operands.uninit-input]
+If any byte of the representation of an input is uninitialized, the allocated register contains an undefined value (see [asm.rules.reg-not-input]) at the start of the assembly code; an arbitrary value is chosen separately for each such input and for each execution of the assembly code.
+
+```rust
+# #[cfg(target_arch = "x86_64")] {
+# use core::arch::asm;
+# use core::mem::MaybeUninit;
+/// Returns zero.
+///
+/// # Safety
+///
+/// The value of `x` must be initialized.
+unsafe fn zero(x: MaybeUninit<u64>) -> u64 {
+    if cfg!(miri) {
+        // SAFETY: The caller guarantees that `x` is initialized.
+        unsafe { x.assume_init() ^ x.assume_init() }
+    } else {
+        let r: u64;
+        // SAFETY: The caller guarantees that `x` is initialized; the
+        // language guarantees that if `x` is initialized, then its
+        // value will be placed in each register. Therefore, we know
+        // that both registers have the same value, and since the XOR
+        // of a value with itself is zero, the result is zero.
+        //
+        // If any byte of `x` were uninitialized, the above analysis
+        // would not be sound.
+        unsafe {
+            asm!(
+                "xor {a}, {b}",
+                a = inout(reg) x => r,
+                b = in(reg) x,
+                options(pure, nomem, nostack),
+            );
+        }
+        r
+    }
+}
+
+// SAFETY: The value is initialized.
+assert_eq!(unsafe { zero(MaybeUninit::new(5)) }, 0);
+# }
+```
+
+```rust
+# #[cfg(any(
+#     target_arch = "aarch64",
+#     target_arch = "riscv64",
+#     target_arch = "x86_64",
+# ))] {
+# use core::arch::asm;
+# use core::mem::MaybeUninit;
+/// Returns an arbitrary value.
+///
+/// The value returned may differ between calls, even for the same
+/// input `x`.
+fn arbitrary(x: MaybeUninit<u64>) -> u64 {
+    if cfg!(miri) { /* Any arbitrary value will do. */ 9 } else {
+        let r: u64;
+        // SAFETY: We've promised only to return an arbitrary value.
+        unsafe { asm!("/* {} */", inout(reg) x => r); }
+        r
+    }
+}
+# }
 ```
 
 [`MaybeUninit<T>`]: lang-types.maybe-uninit
