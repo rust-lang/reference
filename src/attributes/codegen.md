@@ -658,7 +658,7 @@ Reference Manual], or elsewhere on [developer.arm.com].
 [developer.arm.com]: https://developer.arm.com
 
 > [!NOTE]
-> The following pairs of features should both be marked as enabled or disabled together if used:
+> The following pairs of features must both be marked as enabled or disabled together if used:
 > - `paca` and `pacg`, which LLVM currently implements as one feature.
 
 Feature        | Implicitly Enables | Feature Name
