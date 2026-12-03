@@ -395,6 +395,9 @@ assert_eq!(std::mem::offset_of!(SizeRoundedUp, a), 0);
 assert_eq!(std::mem::offset_of!(SizeRoundedUp, b), 0);
 ```
 
+> [!NOTE]
+> Unlike unions in C, unions in Rust are allowed to be [zero sized].
+
 r[layout.repr.c.enum]
 #### `#[repr(C)]` Field-less Enums
 
