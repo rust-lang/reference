@@ -20,7 +20,6 @@ Strict keywords can only be used in their correct contexts. They cannot be used 
 * [Type parameters]
 * Lifetime parameters or [loop labels]
 * [Macros] or [attributes]
-* [Macro placeholders]
 * [Crates]
 
 r[lex.keywords.strict.syntax]
@@ -156,7 +155,6 @@ r[lex.keywords.weak.dyn.edition2018]
 [loop labels]: expressions/loop-expr.md#loop-labels
 [Macros]: macros.md
 [attributes]: attributes.md
-[Macro placeholders]: macros-by-example.md
 [Crates]: crates-and-source-files.md
 [union]: items/unions.md
 [variants]: items/enumerations.md
