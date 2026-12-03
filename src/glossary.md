@@ -227,7 +227,7 @@ Its type is `'static` duration borrowed string slice, `&'static str`.
 
 A string slice is the most primitive string type in Rust, written as `str`. It is often seen in its borrowed forms, either mutable or shared. The shared string slice type is `&str`, while the mutable string slice type is `&mut str`.
 
-Strings slices are always valid UTF-8.
+The standard library [assumes that string slices contain valid UTF-8][type.str.value]; this is not a language validity requirement.
 
 ### Trait
 
