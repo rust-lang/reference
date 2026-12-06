@@ -105,28 +105,33 @@ r[expr.array.index.zero-index]
 Indices are zero-based for arrays and slices.
 
 r[expr.array.index.const]
-Indexing an array or slice out of bounds panics (see [panics][panic]).
-
-```rust
-let a = [1, 2, 3];
-assert_eq!(a[0], 1);
-
-let grid = [[1, 2], [3, 4]];
-assert_eq!(grid[0][1], 2);
-assert_eq!(grid[1][0], 3);
-```
-
-> [!NOTE]
-> When the compiler can determine that an indexing operation will panic, `rustc` may emit the `unconditional_panic` lint. No guarantee is made that every such operation is detected or reported.
+Array access is a [constant expression], so bounds can be checked at compile-time with a constant index value. Otherwise a check will be performed at run-time that will put the thread in a [_panicked state_][panic] if it fails.
 
 ```rust,should_panic
-fn element(values: [i32; 3], index: usize) -> i32 {
-    values[index]
+// lint is deny by default.
+#![warn(unconditional_panic)]
+
+([1, 2, 3, 4])[2];        // Evaluates to 3
+
+let b = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+b[1][2];                  // multidimensional array indexing
+
+let x = (["a", "b"])[10]; // warning: index out of bounds
+
+let arr = ["a", "b"];
+arr[10];                  // warning: index out of bounds
+```
+
+```rust,should_panic
+fn element_at(arr: &[i32; 2], index: usize) -> i32 {
+    arr[index]
 }
 
 fn main() {
-    let values = [10, 20, 30];
-    let _ = element(values, 3);
+    let arr = [1, 2];
+    let index = 10;
+    let value = element_at(&arr, index);
+    println!("{}", value);
 }
 ```
 
