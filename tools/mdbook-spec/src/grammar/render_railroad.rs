@@ -15,28 +15,29 @@ const CHOICE_MAX_ROWS_PER_COLUMN: usize = 5;
 /// use as many rows as necessary
 const CHOICE_MAX_COLUMNS: usize = 4;
 
-/// Returns the railroad stylesheets, scoped to their corresponding mdBook themes.
+/// Adapts the shared railroad stylesheet to mdBook's page-level theme classes.
 ///
-/// mdBook selects a theme by placing its lowercase name on the root element. Scoping
-/// each railroad stylesheet to that class lets the diagrams follow theme changes at
-/// runtime without duplicating the styles in every SVG.
-pub(super) fn themed_stylesheets() -> String {
-    const THEMES: [(&str, Stylesheet); 5] = [
-        ("light", Stylesheet::Light),
-        ("rust", Stylesheet::Rust),
-        ("coal", Stylesheet::Coal),
-        ("navy", Stylesheet::Navy),
-        ("ayu", Stylesheet::Ayu),
-    ];
+/// mdBook changes the class on the page root when the reader switches themes.
+/// Using it in the selectors updates every diagram on the page automatically.
+pub(super) fn themed_stylesheets() -> &'static str {
+    static CSS: LazyLock<String> = LazyLock::new(|| {
+        let theme_class = Regex::new(r"\.railroad-(themed|theme-[a-z-]+)").unwrap();
+        theme_class
+            .replace_all(
+                DEFAULT_CSS,
+                |captures: &regex::Captures<'_>| match &captures[1] {
+                    "themed" => ":is(.light, .rust, .coal, .navy, .ayu) svg.railroad".to_owned(),
+                    "theme-light" | "theme-rust" | "theme-coal" | "theme-navy" | "theme-ayu" => {
+                        let theme = &captures[1]["theme-".len()..];
+                        format!(".{theme} svg.railroad")
+                    }
+                    _ => captures[0].to_owned(),
+                },
+            )
+            .into_owned()
+    });
 
-    let mut css = String::new();
-    for (theme, stylesheet) in THEMES {
-        let selector = format!(".{theme} svg.railroad");
-        // Re-scope the selectors in each stylesheet, so they are scoped only to the selected theme
-        let scoped = stylesheet.stylesheet().replace("svg.railroad", &selector);
-        writeln!(css, "/* mdBook {theme} theme. */\n{scoped}").unwrap();
-    }
-    css
+    &CSS
 }
 
 pub fn render_railroad(
@@ -460,6 +461,8 @@ mod tests {
                 "missing stylesheet for the {theme} theme"
             );
         }
+        assert!(css.contains(":is(.light, .rust, .coal, .navy, .ayu) svg.railroad path {"));
+        assert!(css.contains(".railroad-theme-light-safe rect.railroad_canvas {"));
         assert!(
             css.lines()
                 .all(|line| !line.trim_start().starts_with("svg.railroad")),
