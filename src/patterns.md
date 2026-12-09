@@ -947,7 +947,7 @@ r[patterns.slice.refutable-slice]
 When matching a slice, it is irrefutable only in the form with a single `..` [rest pattern][patterns.rest] or [identifier pattern](#identifier-patterns) with the `..` rest pattern as a subpattern.
 
 r[patterns.slice.restriction]
-Within a slice, a range pattern without both lower and upper bound must be enclosed in parentheses, as in `(a..)`, to clarify it is intended to match against a single slice element. A range pattern with both lower and upper bound, like `a..=b`, is not required to be enclosed in parentheses.
+Within a slice, a range pattern without both a lower and upper bound must be enclosed in parentheses, as in `(a..)`, to clarify it is intended to match against a single slice element. A range pattern with both a lower and upper bound, like `a..=b`, is not required to be enclosed in parentheses.
 
 r[patterns.path]
 ## Path patterns
