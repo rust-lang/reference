@@ -1724,5 +1724,6 @@ On ARM, the following additional directives are guaranteed to be supported:
 - `.save`
 - `.movsp`
 - `.code`
+- `.arm`
 - `.thumb`
 - `.thumb_func`
