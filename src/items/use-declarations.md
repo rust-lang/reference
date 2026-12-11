@@ -63,7 +63,7 @@ r[items.use.visibility]
 ## `use` Visibility
 
 r[items.use.visibility.intro]
-Like items, `use` declarations are private to the containing module, by default. Also like items, a `use` declaration can be public, if qualified by the `pub` keyword. Such a `use` declaration serves to _re-export_ a name. A public `use` declaration can therefore _redirect_ some public name to a different target definition: even a definition with a private canonical path, inside a different module.
+Like items, `use` declarations are private to the containing [scope], by default. Also like items, a `use` declaration can be public, if qualified by the `pub` keyword. Such a `use` declaration serves to _re-export_ a name. A public `use` declaration can therefore _redirect_ some public name to a different target definition: even a definition with a private canonical path, inside a different module.
 
 r[items.use.visibility.unambiguous]
 If a sequence of such redirections form a cycle or cannot be resolved unambiguously, they represent a compile-time error.
@@ -489,6 +489,7 @@ r[items.use.restrictions.variant]
 [namespace]: ../names/namespaces.md
 [namespaces]: ../names/namespaces.md
 [paths]: ../paths.md
+[scope]: names.scopes.items
 [tool attributes]: ../attributes.md#tool-attributes
 [trait]: items.traits
 [type alias]: type-aliases.md
