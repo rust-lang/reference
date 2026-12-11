@@ -507,7 +507,7 @@ r[attributes.codegen.target_feature.fn-traits]
 A function with a `#[target_feature]` attribute *never* implements the `Fn` family of traits, although closures inheriting features from the enclosing function do.
 
 r[attributes.codegen.target_feature.allowed-positions]
-The `#[target_feature]` attribute is not allowed on the following places:
+The `#[target_feature]` attribute is not allowed on the following places unless otherwise specified by the platform rules below:
 
 - [the `main` function][crate.main]
 - a [`panic_handler` function][panic.panic_handler]
@@ -522,9 +522,7 @@ The following is a list of the available feature names.
 r[attributes.codegen.target_feature.x86]
 #### `x86` or `x86_64`
 
-Executing code with unsupported features is undefined behavior on this platform.
-Hence on this platform use of `#[target_feature]` functions follows the
-[above restrictions][attributes.codegen.target_feature.safety-restrictions].
+Executing code with unsupported features is undefined behavior on this platform. Hence on this platform use of `#[target_feature]` functions follows the above restrictions regarding [safety][attributes.codegen.target_feature.safety-restrictions] and [allowed positions][attributes.codegen.target_feature.allowed-positions].
 
 Feature     | Implicitly Enables | Description
 ------------|--------------------|-------------------
@@ -648,8 +646,7 @@ Feature     | Implicitly Enables | Description
 r[attributes.codegen.target_feature.aarch64]
 #### `aarch64`
 
-On this platform the use of `#[target_feature]` functions follows the
-[above restrictions][attributes.codegen.target_feature.safety-restrictions].
+On this platform the use of `#[target_feature]` functions follows the above restrictions regarding [safety][attributes.codegen.target_feature.safety-restrictions] and [allowed positions][attributes.codegen.target_feature.allowed-positions].
 
 Further documentation on these features can be found in the [ARM Architecture
 Reference Manual], or elsewhere on [developer.arm.com].
@@ -711,8 +708,7 @@ Feature        | Implicitly Enables | Feature Name
 r[attributes.codegen.target_feature.loongarch]
 #### `loongarch`
 
-On this platform the use of `#[target_feature]` functions follows the
-[above restrictions][attributes.codegen.target_feature.safety-restrictions].
+On this platform the use of `#[target_feature]` functions follows the above restrictions regarding [safety][attributes.codegen.target_feature.safety-restrictions] and [allowed positions][attributes.codegen.target_feature.allowed-positions].
 
 Feature     | Implicitly Enables  | Description
 ------------|---------------------|-------------------
@@ -747,8 +743,7 @@ Feature     | Implicitly Enables  | Description
 r[attributes.codegen.target_feature.riscv]
 #### `riscv32` or `riscv64`
 
-On this platform the use of `#[target_feature]` functions follows the
-[above restrictions][attributes.codegen.target_feature.safety-restrictions].
+On this platform the use of `#[target_feature]` functions follows the above restrictions regarding [safety][attributes.codegen.target_feature.safety-restrictions] and [allowed positions][attributes.codegen.target_feature.allowed-positions].
 
 Further documentation on these features can be found in their respective
 specification. Many specifications are described in the [RISC-V ISA Manual],
@@ -875,6 +870,13 @@ platforms. It is impossible to cause undefined behavior via the
 unsupported by the Wasm engine will fail at load time without the risk of being
 interpreted in a way different from what the compiler expected.
 
+On Wasm platforms, `#[target_feature]` may be used on
+
+- [the `main` function][crate.main]
+- a [`panic_handler` function][panic.panic_handler]
+- safe trait methods
+- safe default functions in traits
+
 Feature               | Implicitly Enables  | Description
 ----------------------|---------------------|-------------------
 `bulk-memory`         |                     | [WebAssembly bulk memory operations proposal][bulk-memory]
@@ -904,7 +906,7 @@ Feature               | Implicitly Enables  | Description
 r[attributes.codegen.target_feature.s390x]
 #### `s390x`
 
-On `s390x` targets, use of functions with the `#[target_feature]` attribute follows the [above restrictions][attributes.codegen.target_feature.safety-restrictions].
+On `s390x` targets, use of functions with the `#[target_feature]` attribute follows the above restrictions regarding [safety][attributes.codegen.target_feature.safety-restrictions] and [allowed positions][attributes.codegen.target_feature.allowed-positions].
 
 Further documentation on these features can be found in the "Additions to z/Architecture" section of Chapter 1 of the *[z/Architecture Principles of Operation]*.
 
