@@ -57,7 +57,7 @@ r[crate.main.executable]
 A crate that contains a `main` [function] can be compiled to an executable.
 
 r[crate.main.restriction]
-If a `main` function is present, it must take no arguments, must not declare any [trait or lifetime bounds], must not have any [where clauses], and its return type must implement the [`Termination`] trait.
+If a `main` function is present, it must take no arguments, must not declare any [trait or lifetime bounds], must not have any [where clauses], must not be marked as [`unsafe`], and its return type must implement the [`Termination`] trait.
 
 ```rust
 fn main() {}
@@ -131,6 +131,7 @@ The crate name must not be empty, and must only contain [Unicode alphanumeric] o
 [`ExitCode`]: std::process::ExitCode
 [`Infallible`]: std::convert::Infallible
 [`Termination`]: std::process::Termination
+[`unsafe`]: unsafe.fn
 [attribute]: attributes.md
 [attributes]: attributes.md
 [function]: items/functions.md
