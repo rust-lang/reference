@@ -33,7 +33,7 @@ The `test` attribute may only be applied to [free functions] that are monomorphi
 > [!NOTE]
 > Some of types that implement the [`Termination`] trait include:
 > * `()`
-> * `Result<T, E> where T: Termination, E: Debug`
+> * `Result<(), std::io::Error>`
 
 r[attributes.testing.test.duplicates]
 Only the first use of `test` on a function has effect.
