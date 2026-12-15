@@ -395,6 +395,10 @@ assert_eq!(std::mem::offset_of!(SizeRoundedUp, a), 0);
 assert_eq!(std::mem::offset_of!(SizeRoundedUp, b), 0);
 ```
 
+<!-- For the C empty union illegal claim: n3220 section 6.2.5 n25 bullet 3 -->
+> [!NOTE]
+> Unions, including `#[repr(C)]` unions, may be [zero sized]. See [layout.repr.c.struct.size-field-offset]. In C, an empty union declaration like `union Foo {}` is illegal.
+
 r[layout.repr.c.enum]
 #### `#[repr(C)]` Field-less Enums
 
