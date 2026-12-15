@@ -175,6 +175,9 @@ r[coerce.types.closure]
 r[coerce.types.never]
 * `!` to any `T`
 
+> [!NOTE]
+> A place expression of type `!` that is not [read][divergence.place-read] is not coerced; see [type.never.coercion].
+
 r[coerce.unsize]
 ### Unsized coercions
 
