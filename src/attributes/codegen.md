@@ -657,10 +657,6 @@ Reference Manual], or elsewhere on [developer.arm.com].
 [ARM Architecture Reference Manual]: https://developer.arm.com/documentation/ddi0487/latest
 [developer.arm.com]: https://developer.arm.com
 
-> [!NOTE]
-> The following pairs of features should both be marked as enabled or disabled together if used:
-> - `paca` and `pacg`, which LLVM currently implements as one feature.
-
 Feature        | Implicitly Enables | Feature Name
 -------        | ------------------ | ------------
 `aes`          | `neon`             | FEAT_AES & FEAT_PMULL --- Advanced <abbr title="Single Instruction Multiple Data">SIMD</abbr> AES & PMULL instructions
@@ -707,6 +703,11 @@ Feature        | Implicitly Enables | Feature Name
 `sve2-sm4`     | `sve2`, `sm4`      | FEAT_SVE2_SM4 --- SVE SM4 instructions
 `tme`          |                    | FEAT_TME --- Transactional Memory Extension
 `vh`           |                    | FEAT_VHE --- Virtualization Host Extensions
+
+The `paca` and `pacg` features must both be marked as enabled or disabled together if used.
+
+> [!NOTE]
+> LLVM currently implements `paca` and `pacg` as one feature.
 
 r[attributes.codegen.target_feature.loongarch]
 #### `loongarch`
