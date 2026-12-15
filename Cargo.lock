@@ -563,10 +563,11 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "railroad"
-version = "0.3.9"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7286d8b4d9fc00078819e06ff24cefa276f39461ff53b74d63d24736be27192f"
+checksum = "d5e8761c2697df05ad5daf2679f8f9bab587b766b15a6319bf2e372ca1ce0977"
 dependencies = [
+ "smallvec",
  "unicode-width",
 ]
 
