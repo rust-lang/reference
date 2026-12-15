@@ -79,6 +79,10 @@ r[coerce.site.assignment]
   x = y;
   ```
 
+r[coerce.site.asm-inputs]
+> [!NOTE]
+> The input expressions of inline assembly operands are coerced in some cases. See [asm.register-operands.input-coercions].
+
 r[coerce.site.subexpr]
 If the expression in one of these coercion sites is a coercion-propagating expression, then the relevant sub-expressions in that expression are also coercion sites. Propagation recurses from these new coercion sites. Propagating expressions and their relevant sub-expressions are:
 
