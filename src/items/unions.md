@@ -97,7 +97,7 @@ unsafe {
 Commonly, code using unions will provide safe wrappers around unsafe union field accesses.
 
 r[items.union.fields.write-safety]
-In contrast, writes to union fields are safe, since they just overwrite arbitrary data, but cannot cause undefined behavior. (Note that union field types can never have drop glue, so a union field write will never implicitly drop anything.)
+In contrast, writes to union fields are safe, since they just overwrite arbitrary data, but cannot cause undefined behavior. (Note that union field types can never have a [destructor], so a union field write will never implicitly drop anything.)
 
 r[items.union.pattern]
 ## Pattern matching on unions
@@ -189,3 +189,4 @@ As you could see, in many aspects (except for layouts, safety, and ownership) un
 [the C representation]: ../type-layout.md#reprc-unions
 [type namespace]: ../names/namespaces.md
 [undefined behavior]: ../behavior-considered-undefined.md
+[destructor]: ../destructors.md
