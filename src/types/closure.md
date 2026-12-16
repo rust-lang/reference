@@ -493,55 +493,6 @@ let mut c = || {
 c();
 ```
 
-r[type.closure.capture.precision.unaligned]
-### Reference into unaligned `struct`s
-
-Because it is [undefined behavior] to create references to unaligned fields in a structure, closures will only capture the prefix of the capture path that runs up to, but not including, the first field access into a structure that uses [the `packed` representation]. This includes all fields, even those that are aligned, to protect against compatibility concerns should any of the fields in the structure change in the future.
-
-```rust
-#[repr(packed)]
-struct T(i32, i32);
-
-let t = T(2, 5);
-let c = || {
-    let a = t.0; // captures `t` with ImmBorrow
-};
-// Copies out of `t` are ok.
-let (a, b) = (t.0, t.1);
-c();
-```
-
-Similarly, taking the address of an unaligned field also captures the entire struct:
-
-```rust,compile_fail,E0505
-#[repr(packed)]
-struct T(String, String);
-
-let mut t = T(String::new(), String::new());
-let c = || {
-    let a = std::ptr::addr_of!(t.1); // captures `t` with ImmBorrow
-};
-let a = t.0; // ERROR: cannot move out of `t.0` because it is borrowed
-c();
-```
-
-but the above works if it is not packed since it captures the field precisely:
-
-```rust
-struct T(String, String);
-
-let mut t = T(String::new(), String::new());
-let c = || {
-    let a = std::ptr::addr_of!(t.1); // captures `t.1` with ImmBorrow
-};
-// The move here is allowed.
-let a = t.0;
-c();
-```
-
-[undefined behavior]: ../behavior-considered-undefined.md
-[the `packed` representation]: ../type-layout.md#the-alignment-modifiers
-
 r[type.closure.capture.precision.box-deref]
 ### `Box` vs other `Deref` implementations
 
@@ -603,6 +554,91 @@ let c_box = move || {
     let x = (*b).0; // captures `b` with ByValue
 };
 ```
+
+r[type.closure.capture.precision.unaligned]
+### Reference into unaligned `struct`s
+
+Because it is [undefined behavior] to create references to unaligned fields in a structure, closures will not capture fields of packed structures by reference. If all the following conditions are met:
+
+- A capture uses a by-reference capture mode (`ImmBorrow`, `UniqueImmBorrow`, or `MutBorrow`)
+- Its capture path would include a field access into a structure that uses [the `packed` representation] (henceforth, "packed field access")
+- There is no dereference in the capture path following the last such field access, as determined after applying all the capture path truncation rules described in the previous sections
+
+Then the capture path will be truncated to just before the first packed field access following either the last dereference, if there is one, or the base of the capture path, if there is not.
+
+```rust
+#[repr(packed)]
+struct T(i32, i32);
+
+let t = T(2, 5);
+let c = || {
+    let a = t.0; // captures `t` with ImmBorrow
+};
+// Copies out of `t` are ok.
+let (a, b) = (t.0, t.1);
+c();
+```
+
+Similarly, taking the address of an unaligned field also captures the entire struct:
+
+```rust,compile_fail,E0505
+#[repr(packed)]
+struct T(String, String);
+
+let t = T(String::new(), String::new());
+let c = || {
+    let a = std::ptr::addr_of!(t.1); // captures `t` with ImmBorrow
+};
+let a = t.0; // ERROR: cannot move out of `t.0` because it is borrowed
+c();
+```
+
+but the above works if it is not packed since it captures the field precisely:
+
+```rust
+struct T(String, String);
+
+let t = T(String::new(), String::new());
+let c = || {
+    let a = std::ptr::addr_of!(t.1); // captures `t.1` with ImmBorrow
+};
+// The move here is allowed.
+let a = t.0;
+c();
+```
+
+Moving out of a packed field does not truncate the capture path:
+
+```rust
+#[repr(packed)]
+struct T(String, String);
+
+let t = T(String::new(), String::new());
+let c = || {
+    let a = t.1; // captures `t` with ByValue
+};
+// The move here is allowed.
+let a = t.0;
+c();
+```
+
+Dereferencing the contents of a packed field also doesn't trigger truncation:
+
+```rust
+#[repr(packed)]
+struct T<'a>(String, &'a String);
+
+let t = T(String::new(), &String::new());
+let c = || {
+    let a = &*t.1; // captures `*t.1` with ImmBorrow
+};
+// The move here is allowed.
+let a = t.0;
+c();
+```
+
+[undefined behavior]: ../behavior-considered-undefined.md
+[the `packed` representation]: ../type-layout.md#the-alignment-modifiers
 
 r[type.closure.unique-immutable]
 ## Unique immutable borrows in captures
