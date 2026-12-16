@@ -11,7 +11,7 @@ TraitBound ->
       ( `?` | ForLifetimes )? TypePath
     | `(` ( `?` | ForLifetimes )? TypePath `)`
 
-LifetimeBounds -> ( Lifetime `+` )* Lifetime?
+LifetimeBounds -> Lifetime ( `+` Lifetime )* `+`?
 
 Lifetime ->
       LIFETIME_OR_LABEL
