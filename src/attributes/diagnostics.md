@@ -743,6 +743,8 @@ error[E0277]: the trait bound `&str: AsExpression<Integer>` is not satisfied
 
 The first error message includes a somewhat confusing error message about the relationship of `&str` and `Expression`, as well as the unsatisfied trait bound in the blanket impl. After adding `#[diagnostic::do_not_recommend]`, it no longer considers the blanket impl for the recommendation. The message should be a little clearer, with an indication that a string cannot be converted to an `Integer`.
 
+The `#[diagnostic::do_no_recommend]` attribute supports an optional `position` argument, which accepts the values `message` and `suggestion`. This argument can appear multiple times. Any other argument variation is ignored. `#[diagnostic::do_not_recommend]` is equivalent to writing `#[diagnostic::do_not_recommend(position = "message", position = "suggestion")]`. Each listed position specifies in which error message position the relevant trait implementation shouldn't be shown. `position = "message"` refers to the error message line itself, `position = "suggestion"` refers to the suggestion list made by the compiler.
+
 [Clippy]: https://github.com/rust-lang/rust-clippy
 [`Drop`]: ../special-types-and-traits.md#drop
 [`unsafe` blocks]: ../expressions/block-expr.md#unsafe-blocks
