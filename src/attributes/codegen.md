@@ -200,7 +200,7 @@ r[attributes.codegen.naked.prologue-epilogue]
 The compiler emits no prologue or epilogue for a naked function: the assembly code in the [`naked_asm!`] invocation constitutes its entire body.
 
 r[attributes.codegen.naked.call-stack]
-On entry the assembly code may assume that the call stack and register state are valid per the function's signature and calling convention.
+On entry, the assembly code may assume that the call stack and register state are valid per the function's signature and calling convention.
 
 r[attributes.codegen.naked.no-duplication]
 The compiler may not duplicate the assembly code except when monomorphizing a polymorphic function.
