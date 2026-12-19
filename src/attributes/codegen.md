@@ -120,15 +120,13 @@ r[attributes.codegen.cold.syntax]
 The `cold` attribute uses the [MetaWord] syntax.
 
 r[attributes.codegen.cold.allowed-positions]
-The `cold` attribute may only be applied to functions with [bodies] --- [closures], [async blocks], [free functions], [associated functions] in an [inherent impl] or [trait impl], and associated functions in a [trait definition] when those functions have a [default definition] .
+The `cold` attribute may only be applied to [functions in an external block][items.extern.fn] and to functions with [bodies] --- [closures], [async blocks], [free functions], [associated functions] in an [inherent impl] or [trait impl], and associated functions in a [trait definition] when those functions have a [default definition].
 
 > [!NOTE]
 > `rustc` ignores use in other positions but lints against it. This may become an error in the future.
 
 > [!NOTE]
 > Though the attribute can be applied to [closures] and [async blocks], the usefulness of this is limited as we do not yet support attributes on expressions.
-
-<!-- TODO: rustc currently seems to allow cold on a trait function without a body, but it appears to be ignored. I think that may be a bug, and it should at least warn if not reject (like inline does). -->
 
 r[attributes.codegen.cold.extern-custom]
 The `cold` attribute may not be applied to an [`extern "custom"` function].
