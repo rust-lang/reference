@@ -65,10 +65,96 @@ r[expr.operator.borrow.intro]
 The `&` (shared borrow) and `&mut` (mutable borrow) operators are unary prefix operators.
 
 r[expr.operator.borrow.result]
-When applied to a [place expression], this expressions produces a reference (pointer) to the location that the value refers to.
+When applied to a [place expression], this expression produces a reference (pointer) to the location that the value refers to.
 
 r[expr.operator.borrow.lifetime]
-The memory location is also placed into a borrowed state for the duration of the reference. For a shared borrow (`&`), this implies that the place may not be mutated, but it may be read or shared again. For a mutable borrow (`&mut`), the place may not be accessed in any way until the borrow expires.
+The memory location is also placed into a borrowed state for the duration of the reference.
+
+r[expr.operator.borrow.shared]
+For a shared borrow (`&`), the place may be read or shared again.
+It may not be mutated except through [interior mutability][interior-mut].
+
+r[expr.operator.borrow.mutable]
+For a mutable borrow (`&mut`), the place may only be accessed through the resulting reference until the borrow expires.
+
+r[expr.operator.borrow.reborrow]
+Borrowing `*r`, where `r` is a reference, is called *reborrowing* `r`.
+Reborrowing a mutable reference does not move it.
+
+> [!EXAMPLE]
+> While `*r` is shared through `s`, it cannot be mutated through `r`.
+> Once the shared borrow expires, `r` can be used to mutate `*r` again.
+>
+> ```rust
+> let mut n = 0;
+> let r = &mut n;
+> let s = &*r;
+> assert_eq!(*s, 0);
+> *r = 1;
+> ```
+
+r[expr.operator.borrow.control-flow]
+A borrow may expire at different points on different control flow paths.
+A use of a reference in one branch does not by itself extend the borrow into another branch from which that use cannot be reached.
+
+> [!EXAMPLE]
+> Here, `first_mut` borrows the vector mutably. If it returns `Some(x)`, the function returns the reference `x` into the vector.
+> Only the `None` case reaches `push`. On that path, the first borrow has expired, so `push` can borrow the vector mutably again.
+>
+> ```rust
+> fn get_or_insert(v: &mut Vec<u32>) -> &mut u32 {
+>     if let Some(x) = (&mut *v).first_mut() {
+>         return x;
+>     }
+>     v.push(0);
+>     v.first_mut().unwrap()
+> }
+> ```
+
+> [!EXAMPLE]
+> Adding a call to `push` before `return x` is an error.
+> On this path, returning `x` requires the first [mutable borrow][expr.operator.borrow.mutable] to remain in effect during the call to `push`.
+> The call would borrow the vector mutably again through `v`.
+>
+> ```rust,compile_fail,E0499
+> fn get_or_insert(v: &mut Vec<u32>) -> &mut u32 {
+>     if let Some(x) = (&mut *v).first_mut() {
+>         v.push(0); // ERROR: cannot borrow `*v` as mutable more than once at a time
+>         return x;
+>     }
+>     v.push(0);
+>     v.first_mut().unwrap()
+> }
+> ```
+
+> [!EXAMPLE]
+> In this loop, the branch that returns `x` never reaches the next iteration.
+> On the path that continues the loop, the borrow of `v[i]` expires before the next iteration borrows an element.
+>
+> ```rust
+> fn first_zero(v: &mut [u32]) -> Option<&mut u32> {
+>     for i in 0..v.len() {
+>         let x = &mut v[i];
+>         if *x == 0 {
+>             return Some(x);
+>         }
+>     }
+>     None
+> }
+> ```
+
+r[expr.operator.borrow.join]
+A reference used after two control flow paths join may come from a different borrow on each path.
+On each path, the corresponding borrow must remain in effect through that use.
+
+> [!EXAMPLE]
+> ```rust,compile_fail,E0506
+> fn read(choose_x: bool, x: &mut i32, y: &i32) -> i32 {
+>     let r = if choose_x { &*x } else { &*y };
+>     *x = 0; // ERROR: cannot assign to `*x` because it is borrowed
+>     *r
+> }
+> ```
 
 r[expr.operator.borrow.mut]
 `&mut` evaluates its operand in a mutable place expression context.
@@ -85,9 +171,11 @@ These operators cannot be overloaded.
 }
 let mut array = [-2, 3, 9];
 {
-    // Mutably borrows `array` for this scope.
-    // `array` may only be used through `mutable_reference`.
     let mutable_reference = &mut array;
+    mutable_reference[0] = 1;
+    // The borrow has expired by this point, so the assignment is allowed.
+    array[1] = 2;
+    // Reading `mutable_reference[0]` here would make the assignment above an error.
 }
 ```
 

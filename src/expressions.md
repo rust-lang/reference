@@ -205,7 +205,7 @@ In the remaining situations, if that type is [`Sized`], then it may be possible 
 r[expr.move.movable-place]
 Only the following place expressions may be moved out of:
 
-* [Variables] which are not currently borrowed.
+* [Variables] which are not [currently borrowed][expr.operator.borrow.lifetime].
 * [Temporary values](#temporaries).
 * [Fields][field] of a place expression which can be moved out of and don't implement [`Drop`].
 * The result of [dereferencing][deref] an expression with type [`Box<T>`] and that can also be moved out of.
@@ -225,7 +225,7 @@ For a place expression to be [assigned][assign] to, mutably [borrowed][borrow], 
 r[expr.mut.valid-places]
 The following expressions can be mutable place expression contexts:
 
-* Mutable [variables] which are not currently borrowed.
+* Mutable [variables] which are not [currently borrowed][expr.operator.borrow.lifetime].
 * [Mutable `static` items].
 * [Temporary values].
 * [Fields][field]: this evaluates the subexpression in a mutable place expression context.
