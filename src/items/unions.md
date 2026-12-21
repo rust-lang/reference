@@ -164,7 +164,7 @@ Since union fields share common storage, gaining write access to one field of a 
 r[items.union.ref.borrow]
 Borrow checking rules have to be adjusted to account for this fact. As a result, if one field of a union is borrowed, all its remaining fields are borrowed as well for the same lifetime.
 
-```rust,compile_fail
+```rust,compile_fail,E0499
 # union MyUnion { f1: u32, f2: f32 }
 // ERROR: cannot borrow `u` (via `u.f2`) as mutable more than once at a time
 fn test() {
@@ -174,9 +174,8 @@ fn test() {
 //                    ---- first mutable borrow occurs here (via `u.f1`)
         let b2 = &mut u.f2;
 //                    ^^^^ second mutable borrow occurs here (via `u.f2`)
-        *b1 = 5;
+        *b1 = 5; // The first borrow is used again here.
     }
-//  - first borrow ends here
     assert_eq!(unsafe { u.f1 }, 5);
 }
 ```

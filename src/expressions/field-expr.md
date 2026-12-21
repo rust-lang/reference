@@ -52,6 +52,9 @@ r[expr.field.borrow]
 
 The fields of a struct or a reference to a struct are treated as separate entities when borrowing. If the struct does not implement [`Drop`] and is stored in a local variable, this also applies to moving out of each of its fields. This also does not apply if automatic dereferencing is done through user-defined types other than [`Box`].
 
+r[expr.field.borrow.move]
+While a field of a struct is borrowed, the struct cannot be [moved][expr.move.movable-place] as a whole.
+
 ```rust
 struct A { f1: String, f2: String, f3: String }
 let mut x: A;
@@ -63,7 +66,10 @@ let mut x: A;
 let a: &mut String = &mut x.f1; // x.f1 borrowed mutably
 let b: &String = &x.f2;         // x.f2 borrowed immutably
 let c: &String = &x.f2;         // Can borrow again
+// Moving `x` here would conflict with the borrow of `x.f2` used below.
 let d: String = x.f3;           // Move out of x.f3
+let e: &String = &*c;           // x.f2 remains borrowed after move out of x.f3
+let f: &String = &x.f2;         // Can borrow again after move out of x.f3
 ```
 
 [`Box`]: ../special-types-and-traits.md#boxt
