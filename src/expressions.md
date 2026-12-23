@@ -183,9 +183,9 @@ An *assignee expression* is an expression that appears in the left operand of an
 - [Underscores].
 - [Tuples] of assignee expressions.
 - [Slices][expr.array.index] of assignee expressions.
-- [Tuple structs] of assignee expressions.
-- [Structs] of assignee expressions (with optionally named fields).
-- [Unit structs]
+- [Tuple structs] and tuple-like enum variants of assignee expressions.
+- [Structs] and struct-like enum variants of assignee expressions (with optionally named fields).
+- [Unit structs] and unit-like enum variants.
 
 r[expr.place-value.parenthesis]
 Arbitrary parenthesisation is permitted inside assignee expressions.
