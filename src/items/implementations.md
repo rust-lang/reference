@@ -99,7 +99,7 @@ r[items.impl.trait.implemented-trait]
 The trait is known as the _implemented trait_. The implementing type implements the implemented trait.
 
 r[items.impl.trait.def-requirement]
-A trait implementation must define all non-default associated items declared by the implemented trait, may redefine default associated items defined by the implemented trait, and cannot define any other items.
+A trait implementation must define all non-default associated items declared by the implemented trait, may redefine default associated items defined by the implemented trait, and cannot define any other items. As an exception, items with a `where Self: Sized` bound may be omitted when the implementing type is known not to be [`Sized`].
 
 r[items.impl.trait.associated-item-path]
 The path to the associated items is `<` followed by a path to the implementing type followed by `as` followed by a path to the trait followed by `>` as a path component followed by the associated item's path component.
@@ -271,6 +271,7 @@ r[items.impl.attributes]
 
 Implementations may contain outer [attributes] before the `impl` keyword and inner [attributes] inside the brackets that contain the associated items. Inner attributes must come before any associated items. The attributes that have meaning here are [`cfg`], [`deprecated`], [`doc`], and [the lint check attributes].
 
+[`Sized`]: ../special-types-and-traits.md#sized
 [trait]: traits.md
 [associated constants]: associated-items.md#associated-constants
 [associated functions]: associated-items.md#associated-functions-and-methods
