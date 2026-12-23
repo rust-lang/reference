@@ -80,6 +80,14 @@ r[expr.method.edition2021]
 >
 > This special case may be removed in the future.
 
+r[expr.method.edition2024]
+> [!EDITION-2024]
+> Before the 2024 edition, during the search for visible methods, if the candidate receiver type is `Box<[T]>`, methods provided by the standard library [`IntoIterator`] trait are ignored.
+>
+> The edition used for this purpose is determined by the token representing the method name.
+>
+> This special case may be removed in the future.
+
 > [!WARNING]
 > For [trait objects], if there is an inherent method of the same name as a trait method, it will give a compiler error when trying to call the method in a method call expression. Instead, you can call the method using [disambiguating function call syntax], in which case it calls the trait method, not the inherent method. There is no way to call the inherent method. Just don't define inherent methods on trait objects with the same name as a trait method and you'll be fine.
 
