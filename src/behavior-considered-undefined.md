@@ -159,7 +159,7 @@ r[undefined.validity.reference-box]
 
 r[undefined.validity.wide]
 * The [metadata] of a wide reference, [`Box<T>`], or raw pointer must match the type of the [unsized tail]:
-  * `dyn Trait` metadata must be a pointer to a compiler-generated vtable for `Trait`. (For raw pointers, this requirement remains a subject of some debate.)
+  * `dyn Trait` metadata must be a pointer to a compiler-generated vtable for `Trait`.
   * Slice (`[T]`) and `str` metadata must be a valid `usize`.
 
   In addition, for a wide reference or [`Box<T>`], the metadata is invalid if it makes the total size of the pointed-to value (as determined by `size_of_val`) bigger than `isize::MAX`.
