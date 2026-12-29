@@ -102,6 +102,7 @@ r[macro.decl.meta]
 
 r[macro.decl.meta.intro]
 In the matcher, `$` _name_ `:` _fragment-specifier_ matches a Rust syntax fragment of the kind specified and binds it to the metavariable `$`_name_.
+See the [follow-set ambiguity restrictions][macro.decl.follow-set] for the tokens that may follow each kind of fragment in a matcher.
 
 r[macro.decl.meta.specifier]
 Valid fragment specifiers are:
