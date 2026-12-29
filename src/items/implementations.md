@@ -146,7 +146,16 @@ r[items.impl.trait.coherence.intro]
 A trait implementation is considered incoherent if either the orphan rules check fails or there are overlapping implementation instances.
 
 r[items.impl.trait.coherence.overlapping]
-Two trait implementations overlap when there is a non-empty intersection of the traits the implementation is for, the implementations can be instantiated with the same type. <!-- This is probably wrong? Source: No two implementations can be instantiable with the same set of types for the input type parameters. -->
+Two trait implementations overlap if they can both apply to the same type for the same trait with the same generic arguments.
+
+For example, the following implementations overlap because both implement `Describe` for `Vec<u8>`:
+
+```rust,compile_fail,E0119
+trait Describe {}
+
+impl<T> Describe for Vec<T> {}
+impl Describe for Vec<u8> {}
+```
 
 r[items.impl.trait.orphan-rule]
 #### Orphan rules
