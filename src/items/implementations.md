@@ -152,7 +152,7 @@ r[items.impl.trait.orphan-rule]
 #### Orphan rules
 
 r[items.impl.trait.orphan-rule.intro]
-The *orphan rule* states that a trait implementation is only allowed if either the trait or at least one of the types in the implementation is defined in the current crate. It prevents conflicting trait implementations across different crates and is key to ensuring coherence.
+The *orphan rule* allows a trait implementation only if the current crate declares the trait or at least one of the types in the implementation. Bringing a foreign trait or type into scope with `use` does not make it local. The rule prevents conflicting trait implementations across different crates and is key to ensuring coherence.
 
 An orphan implementation is one that implements a foreign trait for a foreign type. If these were freely allowed, two crates could implement the same trait for the same type in incompatible ways, creating a situation where adding or updating a dependency could break compilation due to conflicting implementations.
 
