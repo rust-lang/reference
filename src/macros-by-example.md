@@ -164,6 +164,19 @@ Since `?` represents at most one occurrence, it cannot be used with a separator.
 r[macro.decl.repetition.fragment]
 The repeated fragment both matches and transcribes to the specified number of the fragment, separated by the separator token. Metavariables are matched to every repetition of their corresponding fragment. For instance, the `$( $i:ident ),*` example above matches `$i` to all of the identifiers in the list.
 
+For example, `$( $value:expr ),*` matches zero or more comma-separated expressions.
+The transcriber repeats `$value` once for each expression, separating the results with commas inside an array expression.
+
+```rust
+macro_rules! make_array {
+    ($( $value:expr ),*) => { [$( $value ),*] };
+}
+
+assert_eq!(make_array!(1, 2 + 3, 4), [1, 5, 4]);
+let empty: [u8; 0] = make_array!();
+assert_eq!(empty.len(), 0);
+```
+
 During transcription, additional restrictions apply to repetitions so that the compiler knows how to expand them properly:
 
 1.  A metavariable must appear in exactly the same number, kind, and nesting order of repetitions in the transcriber as it did in the matcher. So for the matcher `$( $i:ident ),*`, the transcribers `=> { $i }`, `=> { $( $( $i )* )* }`, and `=> { $( $i )+ }` are all illegal, but `=> { $( $i );* }` is correct and replaces a comma-separated list of identifiers with a semicolon-separated list.
