@@ -108,6 +108,16 @@ r[items.impl.trait.safety]
 [Unsafe traits] require the trait implementation to begin with the `unsafe` keyword.
 
 ```rust
+unsafe trait Marker {}
+
+struct Example;
+
+unsafe impl Marker for Example {}
+```
+
+The following example implements three safe traits for `Circle`: the standard library traits `Copy` and `Clone`, and a user-defined trait `Shape`.
+
+```rust
 # #[derive(Copy, Clone)]
 # struct Point {x: f64, y: f64};
 # type Surface = i32;
